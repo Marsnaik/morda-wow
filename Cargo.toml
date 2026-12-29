@@ -1,6 +1,6 @@
 [package]
 name = "morda-wow"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Морда на рабочем столе Windows с новостями noob-club.ru"
 license-file = "LICENSE"

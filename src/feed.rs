@@ -1,4 +1,4 @@
-﻿use chrono::{DateTime, FixedOffset};
+use chrono::{DateTime, FixedOffset};
 use quick_xml::events::Event;
 use quick_xml::Reader;
 
@@ -34,7 +34,11 @@ impl std::error::Error for FeedError {}
 pub fn fetch(url: &str) -> Result<String, FeedError> {
     let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
-        .user_agent("morda-wow/0.2 (+https://www.noob-club.ru/)")
+        .user_agent(concat!(
+            "morda-wow/",
+            env!("CARGO_PKG_VERSION"),
+            " (+https://www.noob-club.ru/)"
+        ))
         .build()
         .map_err(|error| FeedError::Http(error.to_string()))?;
     let response = client
