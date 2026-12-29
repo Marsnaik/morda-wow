@@ -44,7 +44,7 @@ pub struct State {
 
 const TRAY_ID: u32 = 1;
 const WM_TRAY: u32 = WM_APP + 1;
-/// Отдельный код для меню, открытого по правому клику на мордашке.
+/// Отдельный код для меню, открытого по правому клику на морде.
 const WM_CTX_MASCOT: u32 = WM_APP + 2;
 
 const MENU_SETTINGS: u32 = 1;
@@ -93,7 +93,7 @@ impl Tray {
         }
     }
 
-    /// Меню по правому клику на мордашке: она на экране, «Развернуть» не нужно.
+    /// Меню по правому клику на морде: она на экране, «Развернуть» не нужно.
     pub fn show_mascot_menu(&self) {
         self.post_menu(true);
     }
@@ -260,7 +260,7 @@ unsafe fn show_menu(hwnd: HWND, from_mascot: bool) {
     let Ok(menu) = CreatePopupMenu() else { return };
     append(menu, MF_STRING, MENU_SETTINGS, "Настройки");
     if from_mascot {
-        // мордашка на экране: «Свернуть» нужно, «Развернуть» — нет
+        // морда на экране: «Свернуть» нужно, «Развернуть» — нет
         append(menu, MF_STRING, MENU_COLLAPSE, "Свернуть");
     } else {
         // значок в трее: обе кнопки видны всегда, недоступная — серая
@@ -304,7 +304,7 @@ unsafe fn add_icon(hwnd: HWND) -> (NOTIFYICONDATAW, bool) {
         hIcon: make_icon().unwrap_or_default(),
         ..Default::default()
     };
-    copy_wide(&mut data.szTip, "Мордашка — новости noob-club.ru");
+    copy_wide(&mut data.szTip, "Морда — новости noob-club.ru");
     let added = Shell_NotifyIconW(NIM_ADD, &data).as_bool();
     data.Anonymous.uVersion = NOTIFYICON_VERSION_4;
     let _ = Shell_NotifyIconW(NIM_SETVERSION, &data);

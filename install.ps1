@@ -31,11 +31,11 @@ try {
     # иначе Windows ограничивает процесс и значок в трей не попадает
     $exe = Join-Path $dest 'morda-wow.exe'
     $shell = New-Object -ComObject WScript.Shell
-    $shortcut = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Мордашка.lnk'))
+    $shortcut = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Морда.lnk'))
     $shortcut.TargetPath = $exe
     $shortcut.WorkingDirectory = $dest
     $shortcut.Save()
-    Write-Host "Ярлык на рабочем столе: Мордашка"
+    Write-Host "Ярлык на рабочем столе: Морда"
 
     # убираем установку прежнего имени (morda)
     $old = Join-Path $env:LOCALAPPDATA 'Morda'

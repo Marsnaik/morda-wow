@@ -1,4 +1,4 @@
-﻿//! Контекст OpenGL, буферы кадра и отрисовка egui в текстуру.
+//! Контекст OpenGL, буферы кадра и отрисовка egui в текстуру.
 
 use glow::HasContext as _;
 use winit::event_loop::ActiveEventLoop;
@@ -7,7 +7,7 @@ use winit::window::Window;
 use crate::Unit;
 
 /// Во сколько раз рисуем крупнее окна: сглаживает края линий и заливок.
-/// Мордашка маленькая — ей можно побольше, настройкам хватает и 1.
+/// Морда маленькая — ей можно побольше, настройкам хватает и 1.
 pub(crate) fn supersample(kind: crate::Kind) -> u32 {
     match kind {
         crate::Kind::Mascot => 3,

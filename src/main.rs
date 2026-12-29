@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-//! Мордашка: прозрачное окно-питомец с новостями noob-club.ru.
+//! Морда: прозрачное окно-питомец с новостями noob-club.ru.
 //!
 //! Кадр рисуется egui в текстуру OpenGL, забирается из неё и отдаётся Windows
 //! как слоистое окно (`UpdateLayeredWindow`) — поэтому альфа настоящая:
@@ -29,7 +29,7 @@ use winit::event::{ElementState, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::window::{Window, WindowId};
 
-/// Размер плитки мордашки в логических пикселях.
+/// Размер плитки морды в логических пикселях.
 /// Ширина карточки окна новостей.
 pub(crate) const BUBBLE_W: f32 = 320.0;
 /// Поле под тень вокруг карточек.
@@ -162,7 +162,7 @@ struct App {
     idle_since: Option<Instant>,
     /// Показать последнюю новость при следующей загрузке ленты.
     show_latest: bool,
-    /// Время последнего одиночного клика по мордашке (ждём возможного второго).
+    /// Время последнего одиночного клика по морде (ждём возможного второго).
     mascot_click: Option<Instant>,
     slept_since: Option<Instant>,
     fade: f32,
@@ -177,7 +177,7 @@ struct App {
     dirty: bool,
     /// Когда ещё раз отдать системе рабочий набор (драйвер возвращает страницы сам).
     trim_again_at: Option<Instant>,
-    /// Перерисовать только мордашку (моргание, засыпание, исчезновение).
+    /// Перерисовать только морду (моргание, засыпание, исчезновение).
     dirty_mascot: bool,
 }
 
@@ -362,16 +362,12 @@ impl App {
         let (width, height) = ui::bubble_window_size(&item, look);
         if let Some(saved) = self.config.bubble_position.clone() {
             let position = clamp_to_screen(saved.x, saved.y, width, height, PAD as i32);
-            let window = match make_window(
-                event_loop,
-                "Мордашка — новость",
-                width,
-                height,
-                Some(position),
-            ) {
-                Ok(window) => window,
-                Err(_) => return,
-            };
+            let window =
+                match make_window(event_loop, "Морда — новость", width, height, Some(position))
+                {
+                    Ok(window) => window,
+                    Err(_) => return,
+                };
             self.spawn_bubble(window, &gl, width, height);
             return;
         }
@@ -390,7 +386,7 @@ impl App {
             }
             Some((x, y))
         });
-        let window = match make_window(event_loop, "Мордашка — новость", width, height, position)
+        let window = match make_window(event_loop, "Морда — новость", width, height, position)
         {
             Ok(window) => window,
             Err(_) => return,
@@ -423,7 +419,7 @@ impl App {
         }
     }
 
-    /// Двойной клик по мордашке открывает окно новостей со свежей новостью,
+    /// Двойной клик по морде открывает окно новостей со свежей новостью,
     /// а если окно новостей уже открыто — закрывает его. Одиночный клик ничего не делает.
     fn mascot_clicked(&mut self) {
         match self.mascot_click.take() {
@@ -548,7 +544,7 @@ impl App {
         self.sync_tray();
     }
 
-    /// Прячет мордашку в трей.
+    /// Прячет морду в трей.
     fn collapse_mascot(&mut self) {
         self.hidden = true;
         self.fading = false;
@@ -560,7 +556,7 @@ impl App {
         self.trim_again_at = Some(Instant::now() + Duration::from_secs(30));
     }
 
-    /// Показывает мордашку, если она спряталась.
+    /// Показывает морду, если она спряталась.
     fn show_mascot(&mut self) {
         self.hidden = false;
         self.idle_since = None;
@@ -609,7 +605,7 @@ impl App {
             tusks: self.config.tusks,
             autostart: self.config.autostart,
         };
-        // сохранённое место важнее, иначе — рядом с мордашкой
+        // сохранённое место важнее, иначе — рядом с мордой
         let saved = self
             .config
             .settings_position
@@ -631,7 +627,7 @@ impl App {
         });
         let window = match make_window(
             event_loop,
-            "Настройки мордашки",
+            "Настройки морды",
             SETTINGS_W,
             SETTINGS_H,
             position,
@@ -691,7 +687,7 @@ impl App {
                 self.resize_mascot();
                 self.next_check = Instant::now();
                 self.dirty = true;
-                // «0 — никогда» должно и возвращать уже спрятавшуюся мордашку
+                // «0 — никогда» должно и возвращать уже спрятавшуюся морду
                 if self.config.hide_after_seconds == 0 && self.hidden {
                     self.show_mascot();
                 }
@@ -749,7 +745,7 @@ impl App {
         }
     }
 
-    /// Мордашку тянем за любое место, настройки — за шапку.
+    /// Морду тянем за любое место, настройки — за шапку.
     fn begin_drag(&mut self, kind: Kind) {
         let (cursor_x, cursor_y) = cursor_global();
         let Some(unit) = self.unit_mut(kind) else {
@@ -823,7 +819,7 @@ impl App {
                     x: position.x,
                     y: position.y,
                 });
-                // мордашка переехала — окно новостей снова встаёт рядом с ней
+                // морда переехала — окно новостей снова встаёт рядом с ней
                 self.config.bubble_position = None;
                 let _ = self.config.save(&Config::path());
             }
@@ -906,7 +902,7 @@ impl App {
                 if let Some(unit) = &self.mascot {
                     unit.window.set_visible(false);
                 }
-                // мордашка исчезла сама — состояние трея должно совпасть
+                // морда исчезла сама — состояние трея должно совпасть
                 self.sync_tray();
                 trim_memory();
                 self.trim_again_at = Some(Instant::now() + Duration::from_secs(30));
@@ -939,7 +935,7 @@ impl App {
             ticker.set_deadline(deadline);
         }
 
-        // кадры только мордашке — остальные окна не трогаем
+        // кадры только морде — остальные окна не трогаем
         if self.dirty_mascot {
             self.dirty_mascot = false;
             if let Some(unit) = &mut self.mascot {
@@ -1088,8 +1084,7 @@ impl ApplicationHandler<UserEvent> for App {
         }
         let (width, height) = self.mascot_size();
         let position = self.config.position.as_ref().map(|p| (p.x, p.y));
-        let Ok(window) = make_window(event_loop, "Мордашка", width, height, position)
-        else {
+        let Ok(window) = make_window(event_loop, "Морда", width, height, position) else {
             event_loop.exit();
             return;
         };
@@ -1178,7 +1173,7 @@ impl ApplicationHandler<UserEvent> for App {
                 (Kind::Settings, MouseButton::Left, ElementState::Pressed) => self.begin_drag(kind),
                 (Kind::Settings, MouseButton::Left, ElementState::Released) => self.end_drag(kind),
                 (Kind::Mascot, MouseButton::Right, ElementState::Released) => {
-                    // меню как у значка в трее, но без «Развернуть»: мордашка и так на экране
+                    // меню как у значка в трее, но без «Развернуть»: морда и так на экране
                     if let Some(tray) = &self.tray {
                         tray.show_mascot_menu();
                     }
@@ -1245,7 +1240,7 @@ impl App {
                 soon(at);
             }
         }
-        // таймер скрытия нужен только пока мордашка на экране
+        // таймер скрытия нужен только пока морда на экране
         if !self.hidden && !self.fading {
             if let (Some(since), true) = (self.idle_since, self.config.hide_after_seconds > 0) {
                 soon(since + Duration::from_secs(self.config.hide_after_seconds as u64));
@@ -1350,7 +1345,7 @@ fn sync_autostart(enabled: bool) {
 /// Как называлось значение автозапуска до переименования в morda-wow.
 const LEGACY_AUTOSTART_VALUE: &str = "MordaAssistant";
 
-/// Отдаёт системе рабочий набор: пока мордашка спрятана, память не держим.
+/// Отдаёт системе рабочий набор: пока морда спрятана, память не держим.
 fn trim_memory() {
     #[cfg(windows)]
     unsafe {
@@ -1424,7 +1419,7 @@ fn clamp_to_screen(x: i32, y: i32, width: u32, height: u32, margin: i32) -> (i32
 
 // ─── запуск ──────────────────────────────────────────────────────────────
 
-/// Не даёт запустить вторую копию: показывает уже работающую мордашку.
+/// Не даёт запустить вторую копию: показывает уже работающую морду.
 fn single_instance() -> bool {
     use windows::core::HSTRING;
     use windows::Win32::Foundation::GetLastError;
@@ -1448,7 +1443,7 @@ fn activate_existing() {
         FindWindowW, SetForegroundWindow, ShowWindow, SW_SHOWNORMAL,
     };
     unsafe {
-        if let Ok(window) = FindWindowW(None, w!("Мордашка")) {
+        if let Ok(window) = FindWindowW(None, w!("Морда")) {
             let _ = ShowWindow(window, SW_SHOWNORMAL);
             let _ = SetForegroundWindow(window);
         }

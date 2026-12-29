@@ -1,4 +1,4 @@
-//! Отрисовка мордашки, окна новостей и окна настроек.
+//! Отрисовка морды, окна новостей и окна настроек.
 
 use crate::face::{Face, Mood};
 use crate::feed;
@@ -581,7 +581,7 @@ pub(crate) fn draw_settings(
             row_field(&mut ui, "Интервал", &mut form.interval, "мин", None);
 
             divider(&mut ui);
-            section(&mut ui, "Мордашка");
+            section(&mut ui, "Морда");
             let size = slider_row(&mut ui, "Размер", &mut form.size_percent, &controls);
             if size {
                 action = Some(SettingsAction::PreviewSize(form.size_percent));
@@ -602,7 +602,7 @@ pub(crate) fn draw_settings(
                 "Скрывать",
                 &mut form.hide_seconds,
                 "сек",
-                Some("Через сколько секунд без новостей скрыть мордашку. 0 — никогда"),
+                Some("Через сколько секунд без новостей скрыть морду. 0 — никогда"),
             );
             row_field(
                 &mut ui,

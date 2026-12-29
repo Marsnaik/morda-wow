@@ -1,4 +1,4 @@
-//! Выражения мордашки.
+//! Выражения морды.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Face {
