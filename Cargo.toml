@@ -3,7 +3,7 @@ name = "morda-wow"
 version = "0.2.0"
 edition = "2021"
 description = "Морда на рабочем столе Windows с новостями noob-club.ru"
-license = "MIT"
+license-file = "LICENSE"
 
 [dependencies]
 egui = "0.31"
