@@ -669,6 +669,9 @@ fn divider(ui: &mut egui::Ui) {
 }
 
 /// Строка «подпись слева, поле и единицы справа».
+///
+/// Геометрия считается явно от ширины строки: поле со значением и единицы
+/// измерения стоят в одних и тех же колонках во всех строках.
 fn row_field(
     ui: &mut egui::Ui,
     label: &str,
@@ -676,42 +679,71 @@ fn row_field(
     unit_text: &str,
     tooltip: Option<&str>,
 ) {
-    // правую часть строки ограничиваем явно: иначе она растягивается на всю
-    // ширину панели и на первом кадре уезжает за окно
-    let row = ui.available_width();
-    let rest = (row - LABEL_WIDTH).max(60.0);
-    ui.horizontal(|ui| {
-        label_cell(ui, label);
-        let mut right = ui.new_child(
-            egui::UiBuilder::new()
-                .max_rect(Rect::from_min_size(ui.cursor().min, egui::vec2(rest, 19.0)))
-                .layout(egui::Layout::right_to_left(egui::Align::Center)),
-        );
-        // единицы — самая правая колонка фиксированной ширины, чтобы поля
-        // стояли ровно друг под другом
-        right.allocate_ui_with_layout(
-            egui::vec2(24.0, 19.0),
-            egui::Layout::left_to_right(egui::Align::Center),
-            |ui| unit(ui, unit_text),
-        );
-        let response = field(&mut right, value, 40.0);
-        if let Some(text) = tooltip {
-            response.on_hover_text(text);
-        }
-    });
+    let row = row_rect(ui);
+    paint_label(ui, row, label);
+    paint_unit(ui, row, unit_text);
+    let box_rect = value_box_rect(row);
+    let mut child = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(box_rect)
+            .layout(egui::Layout::left_to_right(egui::Align::Center)),
+    );
+    let response = child.add(
+        egui::TextEdit::singleline(value)
+            .desired_width(f32::INFINITY)
+            .font(egui::FontId::proportional(14.0)),
+    );
+    if let Some(text) = tooltip {
+        response.on_hover_text(text);
+    }
 }
 
 /// Ширина колонки с подписью в строках настроек.
 const LABEL_WIDTH: f32 = 80.0;
+/// Ширина поля (или плашки) со значением — одна на все строки.
+const VALUE_WIDTH: f32 = 48.0;
+/// Колонка единиц измерения справа: «мин», «сек», «%».
+const UNIT_WIDTH: f32 = 24.0;
+/// Зазор между полем значения и единицами.
+const VALUE_GAP: f32 = 4.0;
+/// Высота строки настроек.
+const ROW_HEIGHT: f32 = 19.0;
 
-/// Подпись слева фиксированной ширины, чтобы контролы выстраивались в колонку.
-fn label_cell(ui: &mut egui::Ui, label: &str) {
-    ui.allocate_ui_with_layout(
-        egui::vec2(LABEL_WIDTH, 19.0),
-        egui::Layout::left_to_right(egui::Align::Center),
-        |ui| {
-            ui.label(body_text(label));
-        },
+/// Занимает строку настроек фиксированной высоты и возвращает её прямоугольник.
+fn row_rect(ui: &mut egui::Ui) -> Rect {
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, ROW_HEIGHT), egui::Sense::hover());
+    rect
+}
+
+/// Прямоугольник поля со значением: одинаковый для полей ввода и плашек ползунков.
+fn value_box_rect(row: Rect) -> Rect {
+    Rect::from_min_size(
+        egui::pos2(
+            row.right() - UNIT_WIDTH - VALUE_GAP - VALUE_WIDTH,
+            row.center().y - 10.0,
+        ),
+        egui::vec2(VALUE_WIDTH, 20.0),
+    )
+}
+
+fn paint_label(ui: &egui::Ui, row: Rect, label: &str) {
+    ui.painter().text(
+        egui::pos2(row.left(), row.center().y),
+        egui::Align2::LEFT_CENTER,
+        label,
+        egui::FontId::proportional(13.5),
+        SETTINGS_INK,
+    );
+}
+
+fn paint_unit(ui: &egui::Ui, row: Rect, text: &str) {
+    ui.painter().text(
+        egui::pos2(row.right(), row.center().y),
+        egui::Align2::RIGHT_CENTER,
+        text,
+        egui::FontId::proportional(13.0),
+        Color32::from_rgb(150, 152, 162),
     );
 }
 
@@ -829,10 +861,8 @@ fn slider_value(
     changed
 }
 
-/// Значение справа от ползунка: рамка как у полей ввода.
-fn value_chip(ui: &mut egui::Ui, text: &str, width: f32, controls: &Controls) {
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 19.0), egui::Sense::hover());
-    let painter = ui.painter();
+/// Значение в рамке — как поле ввода.
+fn draw_value_chip(painter: &egui::Painter, rect: Rect, text: &str, controls: &Controls) {
     painter.rect_filled(rect, 4.0, controls.field);
     painter.rect_stroke(
         rect,
@@ -849,30 +879,28 @@ fn value_chip(ui: &mut egui::Ui, text: &str, width: f32, controls: &Controls) {
     );
 }
 
-/// Строка с ползунком: подпись слева, ползунок и значение справа.
+/// Строка с ползунком: подпись слева, дорожка, значение и «%» — в тех же
+/// колонках, что поля и единицы в строках с цифрами.
 fn slider_row(ui: &mut egui::Ui, label: &str, value: &mut f32, controls: &Controls) -> bool {
-    // ширину меряем до строки: внутри horizontal она ещё не учитывает подпись,
-    // и на первом кадре строка вылезает за окно
-    let row = ui.available_width();
-    let chip = 54.0;
-    let track = (row - LABEL_WIDTH - chip - 8.0).max(60.0);
-    let mut changed = false;
-    ui.horizontal(|ui| {
-        label_cell(ui, label);
-        changed = slider_value(ui, value, (60.0, 200.0), track, controls);
-        ui.add_space(8.0);
-        value_chip(ui, &format!("{} %", value.round() as i32), chip, controls);
-    });
-    changed
-}
+    let row = row_rect(ui);
+    paint_label(ui, row, label);
+    paint_unit(ui, row, "%");
 
-/// Единицы измерения рядом с полем.
-fn unit(ui: &mut egui::Ui, text: &str) {
-    ui.label(
-        egui::RichText::new(text)
-            .size(13.0)
-            .color(Color32::from_rgb(150, 152, 162)),
+    let box_rect = value_box_rect(row);
+    let track_left = row.left() + LABEL_WIDTH;
+    let track_width = (box_rect.left() - 6.0 - track_left).max(40.0);
+    let mut track_ui = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(
+        egui::pos2(track_left, row.center().y - 9.0),
+        egui::vec2(track_width, 18.0),
+    )));
+    let changed = slider_value(&mut track_ui, value, (60.0, 200.0), track_width, controls);
+    draw_value_chip(
+        ui.painter(),
+        box_rect,
+        &format!("{}", value.round() as i32),
+        controls,
     );
+    changed
 }
 
 /// Оформление окна настроек: светлая или тёмная тема плюс видимая рамка полей.
@@ -907,18 +935,6 @@ pub(crate) fn settings_style(ctx: &egui::Context, glass: bool) {
         style.visuals.widgets.inactive.fg_stroke.color = style.visuals.text_color();
         style.visuals.widgets.hovered.fg_stroke.color = style.visuals.text_color();
     });
-}
-
-fn field(ui: &mut egui::Ui, value: &mut String, width: f32) -> egui::Response {
-    ui.add(
-        egui::TextEdit::singleline(value)
-            .desired_width(width)
-            .font(egui::FontId::proportional(14.0)),
-    )
-}
-
-fn body_text(text: &str) -> egui::RichText {
-    egui::RichText::new(text).size(13.5)
 }
 
 fn primary_button(text: &str) -> egui::Button<'static> {
