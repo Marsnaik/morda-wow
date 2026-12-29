@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 pub const DEFAULT_INTERVAL_MINUTES: u32 = 30;
 pub const INTERVAL_MIN: u32 = 1;
 pub const INTERVAL_MAX: u32 = 1440;
-/// Границы масштаба мордашки и пузыря.
+/// Границы масштаба мордашки и окна новостей.
 pub const SCALE_MIN: f32 = 0.6;
 pub const SCALE_MAX: f32 = 2.0;
 
@@ -17,7 +17,7 @@ pub const SCALE_MAX: f32 = 2.0;
 pub struct Config {
     pub interval_minutes: u32,
     pub position: Option<Position>,
-    /// Куда пользователь перетащил пузырь (сбрасывается при переезде мордашки).
+    /// Куда пользователь перетащил окно новостей (сбрасывается при переезде мордашки).
     pub bubble_position: Option<Position>,
     /// Куда пользователь перетащил окно настроек.
     pub settings_position: Option<Position>,

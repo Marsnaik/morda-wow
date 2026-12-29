@@ -30,7 +30,7 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy}
 use winit::window::{Window, WindowId};
 
 /// Размер плитки мордашки в логических пикселях.
-/// Ширина карточки пузыря.
+/// Ширина карточки окна новостей.
 pub(crate) const BUBBLE_W: f32 = 320.0;
 /// Поле под тень вокруг карточек.
 pub(crate) const PAD: f32 = 16.0;
@@ -114,7 +114,7 @@ impl Drop for Unit {
     }
 }
 
-/// Куда попал клик по пузырю.
+/// Куда попал клик по окну новостей.
 enum BubbleClick {
     Close,
     /// Левая стрелка — к более старым новостям.
@@ -152,7 +152,7 @@ struct App {
     news: Option<feed::Item>,
     /// Все новости последней загрузки, свежие сверху.
     items: Vec<feed::Item>,
-    /// Какая новость сейчас в пузыре.
+    /// Какая новость сейчас в окне новостей.
     current: usize,
     bubble_until: Option<Instant>,
     prefetch: Option<Receiver<Result<Vec<feed::Item>, feed::FeedError>>>,
@@ -340,11 +340,11 @@ impl App {
         self.sleep_at = Some(Instant::now() + SLEEP_AFTER);
         self.slept_since = None;
         self.idle_since = Some(Instant::now());
-        // окно пузыря уничтожено — отдаём системе его память
+        // окно новостей уничтожено — отдаём системе его память
         trim_memory();
     }
 
-    /// Создаёт окно пузыря, когда появилась новость.
+    /// Создаёт окно новостей, когда появилась новость.
     fn ensure_bubble(&mut self, event_loop: &ActiveEventLoop) {
         if self.bubble.is_some() {
             return;
@@ -398,7 +398,7 @@ impl App {
         self.spawn_bubble(window, &gl, width, height);
     }
 
-    /// Показывает созданное окно пузыря.
+    /// Показывает созданное окно новостей.
     fn spawn_bubble(
         &mut self,
         window: winit::window::Window,
@@ -423,8 +423,8 @@ impl App {
         }
     }
 
-    /// Двойной клик по мордашке открывает пузырь со свежей новостью,
-    /// а если пузырь уже открыт — закрывает его. Одиночный клик ничего не делает.
+    /// Двойной клик по мордашке открывает окно новостей со свежей новостью,
+    /// а если окно новостей уже открыто — закрывает его. Одиночный клик ничего не делает.
     fn mascot_clicked(&mut self) {
         match self.mascot_click.take() {
             Some(previous) if self.now.duration_since(previous) < DOUBLE_CLICK => {
@@ -441,7 +441,7 @@ impl App {
         }
     }
 
-    /// Переключает новость в пузыре: +1 — старее, -1 — свежее.
+    /// Переключает новость в окне новостей: +1 — старее, -1 — свежее.
     fn step_news(&mut self, delta: isize) {
         if self.items.len() < 2 {
             return;
@@ -449,7 +449,7 @@ impl App {
         let len = self.items.len() as isize;
         self.current = (self.current as isize + delta).rem_euclid(len) as usize;
         self.news = Some(self.items[self.current].clone());
-        // пузырь пересоздастся с высотой под новый текст, а время показа продлим
+        // окно новостей пересоздастся с высотой под новый текст, а время показа продлим
         self.bubble = None;
         self.bubble_until = self.bubble_lifetime().map(|life| Instant::now() + life);
         self.dirty = true;
@@ -673,7 +673,7 @@ impl App {
             ui::SettingsAction::PreviewBubbleSize(percent) => {
                 self.config.bubble_scale =
                     (percent / 100.0).clamp(config::SCALE_MIN, config::SCALE_MAX);
-                // пузырь пересоздастся с новым размером на следующем тике
+                // окно новостей пересоздастся с новым размером на следующем тике
                 self.bubble = None;
                 self.dirty = true;
             }
@@ -823,7 +823,7 @@ impl App {
                     x: position.x,
                     y: position.y,
                 });
-                // мордашка переехала — пузырь снова встаёт рядом с ней
+                // мордашка переехала — окно новостей снова встаёт рядом с ней
                 self.config.bubble_position = None;
                 let _ = self.config.save(&Config::path());
             }
@@ -1263,7 +1263,7 @@ impl App {
         next.max(now + Duration::from_millis(30))
     }
 
-    /// Тянем пузырь за верхнюю часть.
+    /// Тянем окно новостей за верхнюю часть.
     fn begin_bubble_drag(&mut self) {
         let (Some(unit), (cursor_x, cursor_y)) = (&self.bubble, cursor_global()) else {
             return;
@@ -1283,7 +1283,7 @@ impl App {
         }
     }
 
-    /// Запоминает, куда пользователь поставил пузырь.
+    /// Запоминает, куда пользователь поставил окно новостей.
     fn save_bubble_position(&mut self) {
         let clamped = self.bubble.as_ref().and_then(|unit| {
             let position = unit.window.outer_position().ok()?;
@@ -1299,7 +1299,7 @@ impl App {
         }
     }
 
-    /// Куда попал клик по пузырю: крестик, стрелки или тело карточки.
+    /// Куда попал клик по окну новостей: крестик, стрелки или тело карточки.
     fn bubble_click_target(&self) -> BubbleClick {
         let (Some(unit), (cursor_x, cursor_y)) = (&self.bubble, cursor_global()) else {
             return BubbleClick::Body;

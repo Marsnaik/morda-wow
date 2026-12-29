@@ -1,4 +1,4 @@
-//! Отрисовка мордашки, пузыря и окна настроек.
+//! Отрисовка мордашки, окна новостей и окна настроек.
 
 use crate::face::{Face, Mood};
 use crate::feed;
@@ -278,7 +278,7 @@ fn format_when(published: DateTime<FixedOffset>) -> String {
     }
 }
 
-/// Прямоугольник карточки внутри окна пузыря.
+/// Прямоугольник карточки внутри окна новостей.
 fn bubble_card_rect(size: Vec2) -> Rect {
     Rect::from_min_size(
         Pos2::new(PAD, PAD),
@@ -319,7 +319,7 @@ fn draw_close_button(painter: &egui::Painter, rect: Rect, look: Look) {
     );
 }
 
-/// Нижняя полоса пузыря: дата, подсказка и стрелки листания.
+/// Нижняя полоса окна новостей: дата, подсказка и стрелки листания.
 pub(crate) fn bubble_footer_rect(size: Vec2, scale: f32) -> Rect {
     let card = bubble_card_rect(size);
     let height = 22.0 * scale;
@@ -332,7 +332,7 @@ pub(crate) fn bubble_footer_rect(size: Vec2, scale: f32) -> Rect {
     )
 }
 
-/// Верхняя часть пузыря, за которую его можно перетащить.
+/// Верхняя часть окна новостей, за которую его можно перетащить.
 pub(crate) fn bubble_header_rect(size: Vec2, scale: f32) -> Rect {
     let card = bubble_card_rect(size);
     Rect::from_min_size(card.min, egui::vec2(card.width(), 30.0 * scale))
@@ -456,7 +456,7 @@ pub(crate) fn draw_bubble(
         });
 }
 
-/// Настоящая высота пузыря: раскладываем текст в отдельном контексте egui.
+/// Настоящая высота окна новостей: раскладываем текст в отдельном контексте egui.
 pub(crate) fn measure_bubble(item: &feed::Item, look: Look) -> f32 {
     use std::cell::Cell;
     let ctx = egui::Context::default();
